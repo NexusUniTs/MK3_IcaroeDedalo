@@ -44,7 +44,7 @@ Gli import del codice si riferiscono al pacchetto `RobotArm`. Nella cartella pri
 
 ```
 Programmazione/RobotArm/
-├── FTServo_Python/            # SDK Feetech (scservo_sdk), non incluso in questo repository
+├── FTServo_Python/            # SDK Feetech (scservo_sdk), incluso nel repository
 ├── main.py                    # Teleoperazione completa: Dedalo -> Icaro (move_arm)
 ├── robot_arm.py               # Interfaccia hardware (porta seriale, lettura/scrittura servo)
 ├── dedalo_joint_conversion.py # Calibrazione e conversione angoli <-> raw di Dedalo
@@ -92,13 +92,13 @@ pip install numpy pyserial spatialmath-python roboticstoolbox-python
 
 - Baudrate: **1 000 000**.
 - Gli ID dei servo devono essere **univoci** su ciascun bus (1–6). Per assegnarli usare `setup_change_id.py`.
-- Le porte seriali sono indicate nel codice come `COMx` (Windows). In `main.py` Icaro è su `COM3` e Dedalo su `COM5`:
+- Le porte seriali sono indicate nel codice come `COMx` (Windows). In `main.py` Dedalo è su `COM3` e Icaro su `COM5`:
 
 ```python
 icaro = RobotArm()
-icaro.connect(3)    # apre "COM3"
+icaro.connect(5)    # apre "COM5"
 dedalo = RobotArm()
-dedalo.connect(5)   # apre "COM5"
+dedalo.connect(3)   # apre "COM3"
 ```
 
 Su Linux/macOS occorre modificare `RobotArm.connect()` (e gli script di utilità) per usare percorsi come `/dev/ttyUSB0`.
@@ -226,7 +226,6 @@ Osservazioni emerse leggendo il codice:
 - **Velocità negativa in `move_joint`**: `move_joint` passa `-150` come velocità a `SyncWritePosEx`, mentre `move_to_angle` forza velocità e accelerazione positive. Verificare che il valore negativo sia effettivamente voluto.
 - **Gestione del wrap-around**: `dedalo_joint_conversion.raw_to_angle` contiene correzioni specifiche per i giunti 3 e 4 (valori forzati a −179° / 90°) con condizioni parzialmente ridondanti; in `icaro_joint_conversion.angle_to_raw` ci sono clamp analoghi per i giunti 4 e 6. Sarebbe più robusto gestire il wrap con una funzione generica basata su `forbidden_raw`.
 - **Intervallo vietato di Dedalo (giunto 3)**: `forbidden_raw = (91, 2160)` ha come estremo superiore lo stesso valore di `zero_raw`; controllare che sia quello voluto.
-- **Frequenza del ciclo**: `main.py` usa `time.sleep(1)` (1 Hz), mentre `test_teleop_joint.py` usa 10 ms. Per un inseguimento fluido è opportuno un periodo più breve, tenendo conto della durata delle letture seriali.
 - **Portabilità**: le porte `COMx` sono scritte nel codice; sarebbe utile spostarle in un file di configurazione o in argomenti da riga di comando.
 - **Limiti di `ikine_LM`**: il solutore viene inizializzato dalla configurazione corrente `q0`, ma la soluzione non è controllata rispetto ai limiti articolari prima dell'invio al robot (lo fa solo `angle_to_raw`).
 - **Documentazione del codice**: i docstring di `angle_to_raw`/`raw_to_angle` fanno riferimento a parametri (`center_raw`) che non esistono più e vanno aggiornati.
