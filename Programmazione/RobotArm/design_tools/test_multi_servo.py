@@ -2,8 +2,7 @@
 # Si possono aggiungere quanti motori si vogliono, basta che abbiano id univoco
 import sys
 
-sys.path.append("../../..")
-from new.raspberry.RobotArm.FTServo_Python.scservo_sdk import *                   # Uses FTServo SDK library
+from RobotArm.FTServo_Python.scservo_sdk import *                   # Uses FTServo SDK library
 
 
 # Initialize PortHandler instance

@@ -40,10 +40,10 @@ Poiché i due bracci hanno zeri meccanici e versi di rotazione diversi, lo **ste
 
 ## Struttura del progetto
 
-Gli import del codice si riferiscono al pacchetto `new.raspberry.RobotArm`. Nella cartella principale si trovano i moduli di produzione; tutti gli script di test, utilità e modellazione sono in `design_tools/`.
+Gli import del codice si riferiscono al pacchetto `RobotArm`. Nella cartella principale si trovano i moduli di produzione; tutti gli script di test, utilità e modellazione sono in `design_tools/`.
 
 ```
-new/raspberry/RobotArm/
+Programmazione/RobotArm/
 ├── FTServo_Python/            # SDK Feetech (scservo_sdk), non incluso in questo repository
 ├── main.py                    # Teleoperazione completa: Dedalo -> Icaro (move_arm)
 ├── robot_arm.py               # Interfaccia hardware (porta seriale, lettura/scrittura servo)
@@ -52,19 +52,19 @@ new/raspberry/RobotArm/
 ├── icaro_kinematics.py        # Modello DH, cinematica diretta e inversa
 │
 └── design_tools/              # Strumenti di sviluppo, collaudo e configurazione
-    ├── main_test.py               # Teleoperazione giunto per giunto (move_joint)
+    ├── test_teleop_joint.py               # Teleoperazione giunto per giunto (move_joint)
     ├── move_to_angle.py           # Comando di un singolo servo in gradi, con clamp di sicurezza
-    ├── robot_model.py             # Esempio interattivo: modello, IK, grafici e traiettoria
-    ├── matrix_test.py             # Cinematica diretta con sole matrici NumPy
-    ├── change_id.py               # Cambio ID di un servo
+    ├── demo_kinematics.py             # Esempio interattivo: modello, IK, grafici e traiettoria
+    ├── test_fk_matrix.py             # Cinematica diretta con sole matrici NumPy
+    ├── setup_change_id.py               # Cambio ID di un servo
     ├── get_position.py            # Lettura posizione/velocità di un servo
-    ├── angle_limit_setting.py     # Scrittura dei limiti angolari in EEPROM
-    ├── position_testing.py        # Modifica del bit 4 del registro di configurazione 18
+    ├── setup_angle_limits.py     # Scrittura dei limiti angolari in EEPROM
+    ├── test_position.py        # Modifica del bit 4 del registro di configurazione 18
     ├── test_torque.py             # Disabilitazione della coppia
-    ├── servo_test.py              # Ping e movimento di un servo (raw)
-    ├── servo_angle_test.py        # Movimento di un servo in gradi
-    ├── multi_servo_test.py        # Movimento sequenziale di più servo (raw)
-    └── multi_servo_angle_test.py  # Movimento dei sei servo in gradi
+    ├── test_servo_ping.py              # Ping e movimento di un servo (raw)
+    ├── test_servo_angle.py        # Movimento di un servo in gradi
+    ├── test_multi_servo.py        # Movimento sequenziale di più servo (raw)
+    └── test_multi_servo_angle.py  # Movimento dei sei servo in gradi
 ```
 
 ### Moduli principali
@@ -91,7 +91,7 @@ pip install numpy pyserial spatialmath-python roboticstoolbox-python
 ## Configurazione hardware
 
 - Baudrate: **1 000 000**.
-- Gli ID dei servo devono essere **univoci** su ciascun bus (1–6). Per assegnarli usare `change_id.py`.
+- Gli ID dei servo devono essere **univoci** su ciascun bus (1–6). Per assegnarli usare `setup_change_id.py`.
 - Le porte seriali sono indicate nel codice come `COMx` (Windows). In `main.py` Icaro è su `COM3` e Dedalo su `COM5`:
 
 ```python
@@ -129,16 +129,16 @@ Per ricalibrare un braccio:
 2. Riportare il valore in `zero_raw`.
 3. Verificare il verso di rotazione e correggere `direction` se necessario.
 4. Individuare i limiti meccanici e impostare `min_angle`/`max_angle` ed eventuale `forbidden_raw`.
-5. Se serve un limite hardware, scriverlo nella EEPROM del servo con `angle_limit_setting.py`.
+5. Se serve un limite hardware, scriverlo nella EEPROM del servo con `setup_angle_limits.py`.
 
 ## Utilizzo
 
-Gli script usano `sys.path.append("../../..")` e import assoluti del tipo `new.raspberry...`: vanno eseguiti in modo che il pacchetto `new` sia raggiungibile (ad esempio dalla cartella dello script, oppure con `PYTHONPATH` impostato sulla radice del progetto).
+Gli script vanno eseguiti dalla cartella `Programmazione/` come moduli, ad esempio `python -m RobotArm.main` oppure `python -m RobotArm.design_tools.test_servo_ping`.
 
 ### Teleoperazione completa
 
 ```bash
-python main.py
+python -m RobotArm.main
 ```
 
 Lo script legge ciclicamente le posizioni di Dedalo, le converte e comanda Icaro tramite `move_arm()`. Il ciclo si interrompe con `Ctrl+C`; nel blocco `finally` entrambe le porte seriali vengono chiuse.
@@ -148,7 +148,7 @@ Lo script legge ciclicamente le posizioni di Dedalo, le converte e comanda Icaro
 ### Teleoperazione giunto per giunto
 
 ```bash
-python design_tools/main_test.py
+python -m RobotArm.design_tools.test_teleop_joint
 ```
 
 Variante che comanda i giunti uno alla volta con `move_joint()` e stampa gli angoli letti. Utile per il debug di un singolo giunto.
@@ -156,7 +156,7 @@ Variante che comanda i giunti uno alla volta con `move_joint()` e stampa gli ang
 ### Uso della classe `RobotArm` da codice
 
 ```python
-from new.raspberry.RobotArm.robot_arm import RobotArm
+from RobotArm.robot_arm import RobotArm
 
 arm = RobotArm()
 arm.connect(3)                       # COM3
@@ -182,7 +182,7 @@ Il manipolatore a 5 DOF è modellato con la convenzione Denavit-Hartenberg (dist
 
 ```python
 import numpy as np
-from new.raspberry.RobotArm.icaro_kinematics import solve_fk, solve_ik
+from RobotArm.icaro_kinematics import solve_fk, solve_ik
 
 T = solve_fk(np.zeros(5))                    # cinematica diretta -> SE3
 q = solve_ik(0.1, 0.2, 0.1, q0=np.zeros(5))  # cinematica inversa (solo posizione XYZ)
@@ -190,22 +190,22 @@ q = solve_ik(0.1, 0.2, 0.1, q0=np.zeros(5))  # cinematica inversa (solo posizion
 
 La cinematica inversa usa `ikine_LM` con `mask=[1, 1, 1, 0, 0, 0]`: viene vincolata la sola **posizione**, l'orientamento dell'end-effector è libero. Se non converge viene sollevato `ValueError`.
 
-- `design_tools/robot_model.py` mostra il modello completo: tabella DH, cinematica diretta, IK, verifica della soluzione, traiettoria `jtraj` a 100 campioni e animazione.
-- `design_tools/matrix_test.py` calcola la cinematica diretta con sole matrici NumPy (nota: qui le lunghezze sono in **millimetri**).
+- `design_tools/demo_kinematics.py` mostra il modello completo: tabella DH, cinematica diretta, IK, verifica della soluzione, traiettoria `jtraj` a 100 campioni e animazione.
+- `design_tools/test_fk_matrix.py` calcola la cinematica diretta con sole matrici NumPy (nota: qui le lunghezze sono in **millimetri**).
 
 ## Script di utilità e collaudo
 
 | Script | Funzione |
 |---|---|
-| `change_id.py` | Cambia l'ID di un servo (da ID 1 a un nuovo ID). **Collegare un solo motore alla volta.** |
+| `setup_change_id.py` | Cambia l'ID di un servo (da ID 1 a un nuovo ID). **Collegare un solo motore alla volta.** |
 | `get_position.py` | Legge posizione e velocità raw di un servo. |
-| `angle_limit_setting.py` | Scrive in EEPROM i limiti angolari hardware (min/max) di un servo. |
-| `position_testing.py` | Legge e modifica il bit 4 del registro di configurazione 18 (EEPROM) e confronta posizione e configurazione prima/dopo. |
+| `setup_angle_limits.py` | Scrive in EEPROM i limiti angolari hardware (min/max) di un servo. |
+| `test_position.py` | Legge e modifica il bit 4 del registro di configurazione 18 (EEPROM) e confronta posizione e configurazione prima/dopo. |
 | `test_torque.py` | Disabilita la coppia di un servo (ID 4), per muoverlo a mano. |
-| `servo_test.py` | Ping e movimento di un servo con `WritePosEx`. |
-| `servo_angle_test.py` | Movimento di un servo comandato in gradi con `move_to_angle`. |
-| `multi_servo_test.py` | Movimento sequenziale di più servo con posizioni raw. |
-| `multi_servo_angle_test.py` | Movimento dei sei servo comandati in gradi. |
+| `test_servo_ping.py` | Ping e movimento di un servo con `WritePosEx`. |
+| `test_servo_angle.py` | Movimento di un servo comandato in gradi con `move_to_angle`. |
+| `test_multi_servo.py` | Movimento sequenziale di più servo con posizioni raw. |
+| `test_multi_servo_angle.py` | Movimento dei sei servo comandati in gradi. |
 | `design_tools/move_to_angle.py` | Funzione `move_to_angle(packetHandler, scs_id, angle, speed, acc)` con clamp ai limiti e gestione dell'intervallo vietato del giunto 4. |
 
 Tutti questi script si trovano in `design_tools/`. Prima di lanciarli controllare la porta `COMx` e l'ID del servo impostati nel file.
@@ -214,7 +214,7 @@ Tutti questi script si trovano in `design_tools/`. Prima di lanciarli controllar
 
 - Prima di avviare la teleoperazione verificare che le calibrazioni di Icaro e Dedalo corrispondano ai robot fisici: uno zero errato produce movimenti inattesi.
 - Tenere libero lo spazio di lavoro di Icaro e avere sempre a portata di mano l'alimentazione per spegnerlo.
-- Gli script che scrivono in EEPROM (`change_id.py`, `angle_limit_setting.py`, `position_testing.py`) modificano in modo permanente la configurazione del servo: controllare ID e valori prima dell'esecuzione.
+- Gli script che scrivono in EEPROM (`setup_change_id.py`, `setup_angle_limits.py`, `test_position.py`) modificano in modo permanente la configurazione del servo: controllare ID e valori prima dell'esecuzione.
 - I limiti `min_angle`/`max_angle` e `forbidden_raw` proteggono dai fine corsa meccanici: non allargarli senza aver verificato fisicamente la corsa del giunto.
 
 ## Problemi noti e possibili miglioramenti
@@ -226,7 +226,7 @@ Osservazioni emerse leggendo il codice:
 - **Velocità negativa in `move_joint`**: `move_joint` passa `-150` come velocità a `SyncWritePosEx`, mentre `move_to_angle` forza velocità e accelerazione positive. Verificare che il valore negativo sia effettivamente voluto.
 - **Gestione del wrap-around**: `dedalo_joint_conversion.raw_to_angle` contiene correzioni specifiche per i giunti 3 e 4 (valori forzati a −179° / 90°) con condizioni parzialmente ridondanti; in `icaro_joint_conversion.angle_to_raw` ci sono clamp analoghi per i giunti 4 e 6. Sarebbe più robusto gestire il wrap con una funzione generica basata su `forbidden_raw`.
 - **Intervallo vietato di Dedalo (giunto 3)**: `forbidden_raw = (91, 2160)` ha come estremo superiore lo stesso valore di `zero_raw`; controllare che sia quello voluto.
-- **Frequenza del ciclo**: `main.py` usa `time.sleep(1)` (1 Hz), mentre `main_test.py` usa 10 ms. Per un inseguimento fluido è opportuno un periodo più breve, tenendo conto della durata delle letture seriali.
+- **Frequenza del ciclo**: `main.py` usa `time.sleep(1)` (1 Hz), mentre `test_teleop_joint.py` usa 10 ms. Per un inseguimento fluido è opportuno un periodo più breve, tenendo conto della durata delle letture seriali.
 - **Portabilità**: le porte `COMx` sono scritte nel codice; sarebbe utile spostarle in un file di configurazione o in argomenti da riga di comando.
 - **Limiti di `ikine_LM`**: il solutore viene inizializzato dalla configurazione corrente `q0`, ma la soluzione non è controllata rispetto ai limiti articolari prima dell'invio al robot (lo fa solo `angle_to_raw`).
 - **Documentazione del codice**: i docstring di `angle_to_raw`/`raw_to_angle` fanno riferimento a parametri (`center_raw`) che non esistono più e vanno aggiornati.

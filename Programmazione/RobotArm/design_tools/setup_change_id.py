@@ -5,8 +5,7 @@
 # ATTENZIONE: collega SOLO il motore di cui vuoi cambiare l'ID (deve essere su ID 1).
 import sys
 
-sys.path.append("../../..")
-from new.raspberry.RobotArm.FTServo_Python.scservo_sdk import *         # Uses FTServo SDK library
+from RobotArm.FTServo_Python.scservo_sdk import *         # Uses FTServo SDK library
 
 portHandler = PortHandler('COM5')
 packetHandler = sms_sts(portHandler)

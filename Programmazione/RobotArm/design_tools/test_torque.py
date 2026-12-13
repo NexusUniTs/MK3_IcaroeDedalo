@@ -1,7 +1,6 @@
 import sys
 
-sys.path.append("../../..")
-from new.raspberry.RobotArm.FTServo_Python.scservo_sdk import *
+from RobotArm.FTServo_Python.scservo_sdk import *
 
 scs_id = 4
 

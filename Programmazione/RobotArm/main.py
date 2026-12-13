@@ -1,9 +1,9 @@
 import time
 
-from new.raspberry.RobotArm import icaro_joint_conversion, dedalo_joint_conversion
-from new.raspberry.RobotArm.icaro_joint_conversion import raw_to_angle, angle_to_raw
-from new.raspberry.RobotArm.icaro_kinematics import solve_ik
-from new.raspberry.RobotArm.robot_arm import RobotArm
+from RobotArm import icaro_joint_conversion, dedalo_joint_conversion
+from RobotArm.icaro_joint_conversion import raw_to_angle, angle_to_raw
+from RobotArm.icaro_kinematics import solve_ik
+from RobotArm.robot_arm import RobotArm
 import numpy as np
 
 

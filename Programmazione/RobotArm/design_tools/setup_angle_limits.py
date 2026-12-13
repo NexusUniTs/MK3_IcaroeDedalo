@@ -2,8 +2,7 @@
 # con il scs_id, impostando MAX_ANGLE e MIN_ANGLE sulla memoria EPROM
 import sys
 
-sys.path.append("../../..")
-from new.raspberry.RobotArm.FTServo_Python.scservo_sdk import *
+from RobotArm.FTServo_Python.scservo_sdk import *
 
 scs_id = 4
 min_pos = 1930

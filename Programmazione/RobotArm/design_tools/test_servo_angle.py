@@ -9,11 +9,10 @@
 
 import sys
 
-from new.raspberry.RobotArm import icaro_joint_conversion
-from new.raspberry.RobotArm.design_tools.move_to_angle import move_to_angle
+from RobotArm import icaro_joint_conversion
+from RobotArm.design_tools.move_to_angle import move_to_angle
 
-sys.path.append("../../..")
-from new.raspberry.RobotArm.FTServo_Python.scservo_sdk import *                   # Uses FTServo SDK library
+from RobotArm.FTServo_Python.scservo_sdk import *                   # Uses FTServo SDK library
 
 
 # Initialize PortHandler instance
