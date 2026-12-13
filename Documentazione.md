@@ -41,6 +41,8 @@ Poiché i due bracci hanno zeri meccanici e versi di rotazione diversi, lo stess
 **Costo totale del progetto: ~€240**
 
 > *Nota: i costi sono stime indicative.*
+
+> **Attenzione:** i servo ST3215 usati in questo progetto funzionano a **12V**. Il kit SO-100 standard usa servo da 7,4V con alimentatori da 5V: verificare sempre il voltaggio dell'alimentatore prima di collegarlo.
 > 
 
 
@@ -84,6 +86,8 @@ I componenti sono stati progettati e stampati in 3D in PLA, con una stampante Ba
 
 
 ### Elenco dei pezzi
+
+Nei nomi dei file, **M** indica i pezzi del master (joystick) e **S** quelli dello slave (pinza). Per la convenzione completa vedere `Progettazione meccanica/Nomenclatura.pdf`.
 
 | **File** | **Componente** | **Funzione** |
 | --- | --- | --- |
