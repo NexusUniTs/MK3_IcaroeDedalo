@@ -1,7 +1,5 @@
 # MK3 – Icaro e Dedalo
 
-![MK3 – Icaro e Dedalo](Foto%20e%20video/robot.jpg)
-
 Questo repository contiene la documentazione e i file relativi al terzo progetto del club Nexus Robotics: due bracci robotici a 5 gradi di libertà più pinza (6 totali), in sistema master–slave. L'operatore muove a mano il braccio master tramite un'impugnatura e il braccio slave ne copia i movimenti in tempo reale, usando una pinza per afferrare oggetti.
 
 Il nome richiama il mito di Dedalo e Icaro: Dedalo apre la strada e Icaro lo segue in volo. Allo stesso modo Dedalo è il braccio master e Icaro è il braccio slave, che lo segue.
@@ -20,14 +18,15 @@ Ogni braccio è mosso da sei servomotori seriali Feetech ST3215 (cinque giunti p
     - `design_tools/` – Script di configurazione (`setup_*`), collaudo (`test_*`) ed esempi (`demo_*`)
   - `RaspberryAPI/` – Server Django con le API per comandare il braccio dal Raspberry Pi
   - `Server/` – Server Django principale
+- `Elettronica/` – Schema elettronico (PDF e sorgente KiCad)
 - `Archivio/` – Prima versione della dashboard web con simulatore, non più in uso
 
 ## Componenti principali
 
 - 12 servomotori seriali Feetech ST3215 (12V), 6 per braccio, con flange metalliche
 - Schede di controllo per bus servo (dal kit dei motori), una per braccio
-- Alimentatore 12V per i servomotori
-- Computer o Raspberry Pi
+- 2 alimentatori 12V, uno per braccio
+- Computer
 - Parti stampate in 3D, identiche per i due bracci tranne l'appendice finale (pinza per lo slave, joystick per il master)
 
 Per l'elenco completo vedere la [documentazione](Documentazione.md#3-componenti).
